@@ -16,7 +16,7 @@ const MENU = {
   currentIndex: 0,
   buttons: [
     { text: "Play", action: startPlay },
-    { text: "High Scores", action: showHigScores }
+    { text: "High Scores", action: showHighScores }
   ]
 }
 
@@ -34,7 +34,7 @@ const ship = {
 
 // ------
 
-const projectieWidth = 3;
+const projectileWidth = 3;
 const projectileHeight = 5;
 const projectileSpeed = 2;
 const projectileCooldown = 40;
@@ -91,7 +91,7 @@ function init() {
   let x = NPC.sx;
   let y = NPC.sy;
   for (let i = 0; i < npcPerRow; i++) {
-    NPC.enteties.push({ x, y, color: "Yellow", active: true, width: NPC.width, height: NPC.height });
+    NPC.entities.push({ x, y, color: "Yellow", active: true, width: NPC.width, height: NPC.height });
     x += NPC.width + NPC.padding;
   }
 
@@ -191,7 +191,7 @@ function updateInvaders() {
   let tx = NPC.speed * NPC.direction;
 
   for (let i = 0; i < npcPerRow; i++) {
-    let invader = NPC.enteties[i];
+    let invader = NPC.entities[i];
 
     if (invader.active) {
 
@@ -211,7 +211,7 @@ function updateInvaders() {
 }
 
 function isGameOver() {
-  for (let invader of NPC.enteties) {
+  for (let invader of NPC.entities) {
     if (invader.active) {
       return false;
     }
@@ -250,7 +250,7 @@ function updateShip() {
   cooldown--;
 
   if (controllKeys[" "] && cooldown <= 0) {
-    projectiles.push({ x: ship.x + ship.width * 0.5, y: ship.y, dir: -1, active: true, width: projectieWidth, height: projectileHeight });
+    projectiles.push({ x: ship.x + ship.width * 0.5, y: ship.y, dir: -1, active: true, width: projectileWidth, height: projectileHeight });
     cooldown = projectileCooldown;
   }
 }
@@ -274,12 +274,12 @@ function drawGameState() {
 
   for (let projectile of projectiles) {
     if (projectile.active) {
-      brush.fillRect(projectile.x, projectile.y, projectieWidth, projectileHeight);
+      brush.fillRect(projectile.x, projectile.y, projectileWidth, projectileHeight);
     }
   }
 
   for (let i = 0; i < npcPerRow; i++) {
-    let invader = NPC.enteties[i];
+    let invader = NPC.entities[i];
     if (invader.active) {
       brush.fillStyle = invader.color;
       brush.fillRect(invader.x, invader.y, NPC.width, NPC.height);
@@ -291,7 +291,7 @@ function startPlay() {
   currentState = STATES.PLAY;
 }
 
-function showHigScores() {
+function showHighScores() {
 
 }
 
