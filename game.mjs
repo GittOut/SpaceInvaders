@@ -64,7 +64,7 @@ let movmentSteps = maxMovmentSteps;
 
 // ------
 // The following is a simple way of 
-let controllKeys = {
+let controlKeys = {
   ArrowDown: false,
   ArrowUp: false,
   ArrowLeft: false,
@@ -72,12 +72,12 @@ let controllKeys = {
   " ": false, // space
 }
 
-window.addEventListener("keydown", function (e) {
-  controllKeys[e.key] = true;
+window.addEventListener("keydown", function (e) { //Up & down only for menu nav currently
+  controlKeys[e.key] = true;
 });
 
 window.addEventListener("keyup", function (e) {
-  controllKeys[e.key] = false;
+  controlKeys[e.key] = false;
 })
 
 
@@ -133,14 +133,14 @@ init(); // Starts the game
 
 function updateMenu(dt) {
 
-  if (controllKeys[" "]) {
+  if (controlKeys[" "]) {
     MENU.buttons[MENU.currentIndex].action();
   }
 
 
-  if (controllKeys.ArrowUp) {
+  if (controlKeys.ArrowUp) {
     MENU.currentIndex--;
-  } else if (controllKeys.ArrowDown) {
+  } else if (controlKeys.ArrowDown) {
     MENU.currentIndex++;
   }
 
@@ -150,7 +150,7 @@ function updateMenu(dt) {
 }
 
 function drawMenu() {
-  let sy = 100;
+  let sy = 100;  //Starting y axis, where text appears
   for (let i = 0; i < MENU.buttons.length; i++) {
 
 
@@ -161,7 +161,7 @@ function drawMenu() {
 
     brush.font = "50px serif";
     brush.fillText(text, 100, sy);
-    sy += 50;
+    sy += 50; //How much space in between text
 
   }
 }
@@ -233,10 +233,10 @@ function isShot(target) {
   return false;
 }
 
-function updateShip() {
-  if (controllKeys.ArrowLeft) {
+function updateShip() {  //PLAYER movement!
+  if (controlKeys.ArrowLeft) {
     ship.velocityX--;
-  } else if (controllKeys.ArrowRight) {
+  } else if (controlKeys.ArrowRight) {
     ship.velocityX++;
   }
 
@@ -249,7 +249,7 @@ function updateShip() {
 
   cooldown--;
 
-  if (controllKeys[" "] && cooldown <= 0) {
+  if (controlKeys[" "] && cooldown <= 0) {
     projectiles.push({ x: ship.x + ship.width * 0.5, y: ship.y, dir: -1, active: true, width: projectileWidth, height: projectileHeight });
     cooldown = projectileCooldown;
   }
@@ -313,13 +313,13 @@ function clamp(val, min, max) {
   return Math.min(Math.max(val, min), max)
 }
 
-function overlaps(x1, y1, w1, h1, x2, y2, w2, h2) {
+function overlaps(x1, y1, w1, h1, x2, y2, w2, h2) { //Can be used for mouse button overlaps as well as collision detection
 
-  if (x1 + w1 < x2 || x2 + w2 < x1) {
+  if (x1 + w1 < x2 || x2 + w2 < x1) { //w is width
     return false;
   }
 
-  if (y1 + h1 < y2 || y2 + h2 < y1) {
+  if (y1 + h1 < y2 || y2 + h2 < y1) { //h is height
     return false;
   }
 
