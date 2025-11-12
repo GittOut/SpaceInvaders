@@ -1,6 +1,6 @@
 //#region CONSTANTS ------------------------------------------------------------------
 const FPS = 1000 / 60;
-const STATES = { MENU: 1, PLAY: 2, GAMEOVER: 3 }
+const STATES = { MENU: 1, PLAY: 2, GAMEOVER: 3, HIGHSCORES: 4 }
 const rowScores = [30, 20, 10, 10]; // Top row = 30 pts, descending   
 //#endregion
 
@@ -20,7 +20,7 @@ const MENU = {
   currentIndex: 0,
   buttons: [
     { text: "Play", action: startPlay },
-    { text: "High Scores", action: showHighScores }
+    { text: "Highscores", action: showHighscores }
   ]
 }
 
@@ -143,7 +143,9 @@ function draw() {
     drawGameOver();       
   } else if (currentState === STATES.PLAY) {
     drawGameState();
-  }
+  } else if (currentState === STATES.HIGHSCORES) {
+    drawHighscores();
+  }   
 
 }
 
@@ -202,6 +204,20 @@ function drawGameOver() {
     currentState = STATES.MENU;
   }, 3000);
 }   
+
+function drawHighscores() {
+  clearScreen();
+  brush.fillStyle = "white";
+  brush.font = "30px Arial";
+  brush.fillText("High Score", 100, 150);
+  brush.fillText(`${highscore}`, 100, 200);
+  brush.font = "20px Arial";
+  brush.fillText("Press SPACE to return", 100, 250);
+
+  if (controlKeys[" "]) {
+    currentState = STATES.MENU;
+  }
+}
 
 function updateGame(dt) {
   updateShip();
@@ -336,8 +352,8 @@ function startPlay() {
   currentState = STATES.PLAY;
 }
 
-function showHighScores() {
-
+function showHighscores() {
+  currentState = STATES.HIGHSCORES;
 }
 
 //#endregion
