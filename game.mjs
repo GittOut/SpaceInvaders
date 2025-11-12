@@ -8,11 +8,12 @@ const rowScores = [30, 20, 10, 10]; // Top row = 30 pts, descending
 const scene = document.getElementById("scene");
 const brush = getBrush();
 
-let score = 0; 
-let highscore = 0;
-let wave = 1;
+let score; 
+let wave; //Both are set in function startPlay()
 
-let currentState = STATES.IDLE;
+let highscore = 0; //Needs to persist longer than score & wave, beyond startPlay() !
+
+let currentState = STATES.MENU; //was IDLE, which seems to make no sense ever
 
 // ------
 
@@ -119,7 +120,7 @@ function init() {
     }
 
   NPC.speed = 1;
-  currentState = STATES.MENU;
+  //currentState = STATES.MENU;  //Seems WRONG here!?
   update();
 }
 
@@ -160,6 +161,7 @@ init(); // Starts the game
 function updateMenu(dt) {
 
   if (controlKeys[" "]) {
+   // controlKeys[" "] = false; //Prevents instant backwards to main menue; BREAKS whole main menue though!!
     MENU.buttons[MENU.currentIndex].action();
   }
 
@@ -215,9 +217,9 @@ function drawHighscores() {
   brush.font = "20px Arial";
   brush.fillText("Press SPACE to return", 100, 250);
 
-  if (controlKeys[" "]) {
+  if (controlKeys[" "]) {  //STILL NEEDS FIXING!! Only shows highscores WHILE SPACE HELD currently!
     currentState = STATES.MENU;
-    controlKeys[" "] = false; //Prevents immediate return to main menue (unless holding space)
+    //controlKeys[" "] = false; //Prevents immediate return to main menue (unless holding space)
     //setTimeout(() => { controlKeys[" "] = false; }, 200); //Will try this otherwise
   }
 }
@@ -253,7 +255,7 @@ function updateInvaders() {
 
   let tx = NPC.speed * NPC.direction;
 
-  for (let i = 0; i < npcPerRow; i++) {
+  for (let i = 0; i < NPC.entities.length; i++) {   //was: for (let i = 0; i < npcPerRow; i++) {
     let invader = NPC.entities[i];
 
     if (invader.active) {
@@ -344,7 +346,7 @@ function drawGameState() {
     }
   }
 
-  for (let i = 0; i < npcPerRow; i++) {
+  for (let i = 0; i < NPC.entities.length; i++) {  //was:  for (let i = 0; i < npcPerRow; i++) {
     let invader = NPC.entities[i];
     if (invader.active) {
       brush.fillStyle = invader.color;
@@ -354,7 +356,10 @@ function drawGameState() {
 }
 
 function startPlay() {
+  score = 0;
+  wave = 1;
   currentState = STATES.PLAY;
+  init();
 }
 
 function showHighscores() {
