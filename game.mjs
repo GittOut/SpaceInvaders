@@ -1,7 +1,7 @@
 //#region CONSTANTS ------------------------------------------------------------------
 const FPS = 1000 / 60;
 const STATES = { MENU: 1, PLAY: 2, GAMEOVER: 3 }
-
+const rowScores = [30, 20, 10, 10]; // Top row = 30 pts, descending   
 //#endregion
 
 //#region Game variables -------------------------------------------------------------
@@ -105,7 +105,8 @@ function init() {
                 active: true,  //means invader is alive & visible
                 width: NPC.width,
                 height: NPC.height,
-                row: row
+                row: row,
+                pointValue: rowScores[row]
             });
     
             x += NPC.width + NPC.padding;
@@ -242,6 +243,7 @@ function isShot(target) {
     let projectile = projectiles[i];
     if (overlaps(target.x, target.y, target.width, target.height, projectile.x, projectile.y, projectile.width, projectile.height)) {
       projectile.active = false;
+      score += target.pointValue;   
       return true;
     }
   }
@@ -287,6 +289,7 @@ function drawGameState() {
 
   brush.fillStyle = "Black";
   brush.fillRect(ship.x, ship.y, ship.width, ship.height);
+  brush.fillText(`Score: ${score}`, 10, 30);   
 
   for (let projectile of projectiles) {
     if (projectile.active) {
