@@ -93,13 +93,14 @@ window.addEventListener("keyup", function (e) {
 function init() {
   ship.x = (scene.width * 0.5) - ship.width * 0.5; //Resets player position after each wave completion
   ship.velocityX = 0;   
+  NPC.entities = []; //To add new invaders after killing all, called a "wave"
 
   const colors = ["Yellow", "Green", "Blue", "Red"]; //Task 2
   const rowHeight = NPC.height + NPC.padding;  //No need to make rowHeight global
 
   for (let row = 0; row < 4; row++) {
         let x = NPC.sx;
-        let y = NPC.sy;
+        let y = NPC.sy + row * rowHeight;
         
         for (let i = 0; i < npcPerRow; i++) {
             NPC.entities.push({
@@ -209,13 +210,15 @@ function drawHighscores() {
   clearScreen();
   brush.fillStyle = "white";
   brush.font = "30px Arial";
-  brush.fillText("High Score", 100, 150);
+  brush.fillText("Highscore", 100, 150);
   brush.fillText(`${highscore}`, 100, 200);
   brush.font = "20px Arial";
   brush.fillText("Press SPACE to return", 100, 250);
 
   if (controlKeys[" "]) {
     currentState = STATES.MENU;
+    controlKeys[" "] = false; //Prevents immediate return to main menue (unless holding space)
+    //setTimeout(() => { controlKeys[" "] = false; }, 200); //Will try this otherwise
   }
 }
 
@@ -316,10 +319,12 @@ function updateShip() {  //PLAYER movement!
 }
 
 function updateProjectiles() {
-  let activeProjectiles = []
+  let activeProjectiles = [];
+
   for (let i = 0; i < projectiles.length; i++) {
-    let projectile = projectiles[i]
+    let projectile = projectiles[i];
     projectile.y += projectileSpeed * projectile.dir;
+
     if (projectile.y + projectileHeight > 0 && projectile.active) {
       activeProjectiles.push(projectile);
     }
