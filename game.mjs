@@ -8,7 +8,8 @@ const rowScores = [30, 20, 10, 10]; // Top row = 30 pts, descending
 const scene = document.getElementById("scene");
 const brush = getBrush();
 
-//let score = 0; //not used yet
+let score = 0; 
+let highscore = 0;
 
 let currentState = STATES.IDLE;
 
@@ -135,6 +136,8 @@ function draw() {
 
   if (currentState === STATES.MENU) {
     drawMenu();
+  } else if (currentState === STATES.GAMEOVER) {
+    drawGameOver();       
   } else if (currentState === STATES.PLAY) {
     drawGameState();
   }
@@ -183,6 +186,20 @@ function drawMenu() {
   }
 }
 
+function drawGameOver() {
+  highscore = Math.max(highscore, score);
+
+  brush.fillStyle = "white";
+  brush.font = "30px Arial";
+  brush.fillText("GAME OVER", 100, 150);
+  brush.fillText(`Score: ${score}`, 100, 200);
+  brush.fillText(`Highscore: ${highscore}`, 100, 250);
+
+  setTimeout(() => {
+    currentState = STATES.MENU;
+  }, 3000);
+}   
+
 function updateGame(dt) {
   updateShip();
   updateProjectiles();
@@ -229,12 +246,11 @@ function updateInvaders() {
 
 function isGameOver() {
   for (let invader of NPC.entities) {
-    if (invader.active) {
-      return false;
+     if (invader.active && invader.y + invader.height >= ship.y) {
+       return true;
+      }
     }
-  }
-
-  return true;
+  return false;
 }
 
 function isShot(target) {
