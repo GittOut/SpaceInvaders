@@ -55,7 +55,7 @@ const NPC = { //Might rename NPC to enemyFleet for clarity
   sy: 20,
   speed: 1,
   direction: 1,
-  enteties: []
+  entities: []
 }
 
 const npcPerRow = Math.floor((scene.width - NPC.height) / (NPC.width + NPC.height));
