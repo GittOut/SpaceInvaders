@@ -10,6 +10,7 @@ const brush = getBrush();
 
 let score = 0; 
 let highscore = 0;
+let wave = 1;
 
 let currentState = STATES.IDLE;
 
@@ -46,7 +47,7 @@ let projectiles = [];
 
 // ------
 
-const NPC = {
+const NPC = { //Might rename NPC to enemyFleet for clarity
   width: 50,
   height: 20,
   padding: 20, //Horizontal space between invaders in a row
@@ -90,11 +91,13 @@ window.addEventListener("keyup", function (e) {
 //#region Game engine ----------------------------------------------------------------
 
 function init() {
-  const rows = 4;
-  const colors = ["Yellow", "Green", "Blue", "Red"]; //Task 2
-  const rowHeight = NPC.height + NPC.padding;
+  ship.x = (scene.width * 0.5) - ship.width * 0.5; //Resets player position after each wave completion
+  ship.velocityX = 0;   
 
-  for (let row = 0; row < rows; row++) {
+  const colors = ["Yellow", "Green", "Blue", "Red"]; //Task 2
+  const rowHeight = NPC.height + NPC.padding;  //No need to make rowHeight global
+
+  for (let row = 0; row < 4; row++) {
         let x = NPC.sx;
         let y = NPC.sy;
         
@@ -204,8 +207,15 @@ function updateGame(dt) {
   updateShip();
   updateProjectiles();
   updateInvaders();
+
   if (isGameOver()) {
     currentState = STATES.GAMEOVER;
+  }
+
+  // if all current invaders are destroyed
+  if (NPC.entities.every(invader => !invader.active)) {
+    wave++;
+    init(); //Will also spawn new wave
   }
 }
 
