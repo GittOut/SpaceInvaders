@@ -8,6 +8,8 @@ const STATES = { MENU: 1, PLAY: 2, GAMEOVER: 3 }
 const scene = document.getElementById("scene");
 const brush = getBrush();
 
+//let score = 0; //not used yet
+
 let currentState = STATES.IDLE;
 
 // ------
@@ -46,7 +48,7 @@ let projectiles = [];
 const NPC = {
   width: 50,
   height: 20,
-  padding: 20,
+  padding: 20, //Horizontal space between invaders in a row
   sx: 50,
   sy: 20,
   speed: 1,
@@ -87,16 +89,30 @@ window.addEventListener("keyup", function (e) {
 //#region Game engine ----------------------------------------------------------------
 
 function init() {
+  const rows = 4;
+  const colors = ["Yellow", "Green", "Blue", "Red"]; //Task 2
+  const rowHeight = NPC.height + NPC.padding;
 
-  let x = NPC.sx;
-  let y = NPC.sy;
-  for (let i = 0; i < npcPerRow; i++) {
-    NPC.entities.push({ x, y, color: "Yellow", active: true, width: NPC.width, height: NPC.height });
-    x += NPC.width + NPC.padding;
-  }
+  for (let row = 0; row < rows; row++) {
+        let x = NPC.sx;
+        let y = NPC.sy;
+        
+        for (let i = 0; i < npcPerRow; i++) {
+            NPC.entities.push({
+                x,
+                y,
+                color: colors[row],
+                active: true,  //means invader is alive & visible
+                width: NPC.width,
+                height: NPC.height,
+                row: row
+            });
+    
+            x += NPC.width + NPC.padding;
+        }
+    }
 
   NPC.speed = 1;
-
   currentState = STATES.MENU;
   update();
 }
