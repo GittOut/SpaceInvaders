@@ -355,10 +355,14 @@ function drawGameState() {
 }
 
 function startPlay() {
+  //I intentionally reset game-wide variables here, 1x per playthrough. Not in init()
   score = 0;
   wave = 1;
+  NPC.speed = 1;
+  movementSteps = maxMovmentSteps;
+
   currentState = STATES.PLAY;
-  init();
+  init();  //This will spawn 1 wave every time it is being called
 }
 
 //#endregion
