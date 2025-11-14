@@ -203,9 +203,7 @@ function drawGameOver() {
   brush.fillText(`Score: ${score}`, 100, 200);
   brush.fillText(`Highscore: ${highscore}`, 100, 250);
 
-  setTimeout(() => {
-    currentState = STATES.MENU;
-  }, 3000);
+  freezeScreen(3000); //returns to main menu after 3s
 }   
 
 function drawHighscores() {
@@ -215,13 +213,14 @@ function drawHighscores() {
   brush.fillText("Highscore", 100, 150);
   brush.fillText(`${highscore}`, 100, 200);
   brush.font = "20px Arial";
-  brush.fillText("Press SPACE to return", 100, 250);
+  brush.fillText("will return to main menu automatically", 100, 250);
 
   if (controlKeys[" "]) {  //STILL NEEDS FIXING!! Only shows highscores WHILE SPACE HELD currently!
-    currentState = STATES.MENU;
+    currentState = STATES.HIGHSCORES;
     //controlKeys[" "] = false; //Prevents immediate return to main menue (unless holding space)
     //setTimeout(() => { controlKeys[" "] = false; }, 200); //Will try this otherwise
-  }
+    freezeScreen(3000);  //returns to main menu after 3s
+    }
 }
 
 function updateGame(dt) {
@@ -362,13 +361,25 @@ function startPlay() {
   init();
 }
 
+//#endregion
+
+//#region Utility functions ----------------------------------------------------------
+
 function showHighscores() {
   currentState = STATES.HIGHSCORES;
 }
 
-//#endregion
 
-//#region Utility functions ----------------------------------------------------------
+function freezeScreen(duration) {
+  if (currentTimeout) {
+     clearTimeout(currentTimeout); //Else severe malfunctions when calling timeout multiple times!
+  }
+
+  currentTimeout = setTimeout(() => {
+     currentState = STATE.MENU; //Not re-usable for other game states like this though
+  }, duration);
+}
+
 
 function getBrush() {
   return scene.getContext("2d");
