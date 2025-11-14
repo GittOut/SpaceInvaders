@@ -63,9 +63,9 @@ const npcPerRow = Math.floor((scene.width - NPC.height) / (NPC.width + NPC.heigh
 
 // ------
 
-// Movment back and forth of NPC´s are govered by counting up to a level
-const maxMovmentSteps = 50;
-let movmentSteps = maxMovmentSteps;
+// Movement back and forth of NPC´s are govered by counting up to a level
+const maxMovementSteps = 50;
+let movementSteps = maxMovementSteps;
 
 // ------
 // The following is a simple way of 
@@ -94,6 +94,8 @@ window.addEventListener("keyup", function (e) {
 function init() {
   ship.x = (scene.width * 0.5) - ship.width * 0.5; //Resets player position after each wave completion
   ship.velocityX = 0;   
+
+  NPC.speed += 1.3; //But speed resets on ne playthrough. Such a relative increase is more flexible for code adjustments. 
   NPC.entities = []; //To add new invaders after killing all, called a "wave"
 
   const colors = ["Yellow", "Green", "Blue", "Red"]; //Task 2
@@ -119,7 +121,6 @@ function init() {
         }
     }
 
-  NPC.speed = 1;
   //currentState = STATES.MENU;  //Seems WRONG here!?
   update();
 }
@@ -203,7 +204,11 @@ function drawGameOver() {
   brush.fillText(`Score: ${score}`, 100, 200);
   brush.fillText(`Highscore: ${highscore}`, 100, 250);
 
-  freezeScreen(3000); //returns to main menu after 3s
+  brush.fillText("Press UP or DOWN arrow key to return to main menu.", 200, 250);
+    
+  if (controlKeys.ArrowUp || controlKeys.ArrowDown) {
+    currentState = STATES.MENU;
+    }
 }   
 
 function drawHighscores() {
@@ -213,13 +218,10 @@ function drawHighscores() {
   brush.fillText("Highscore", 100, 150);
   brush.fillText(`${highscore}`, 100, 200);
   brush.font = "20px Arial";
-  brush.fillText("will return to main menu automatically", 100, 250);
-
-  if (controlKeys[" "]) {  //STILL NEEDS FIXING!! Only shows highscores WHILE SPACE HELD currently!
-    currentState = STATES.HIGHSCORES;
-    //controlKeys[" "] = false; //Prevents immediate return to main menue (unless holding space)
-    //setTimeout(() => { controlKeys[" "] = false; }, 200); //Will try this otherwise
-    freezeScreen(3000);  //returns to main menu after 3s
+  brush.fillText("Press left <- or right arrow key -> to return to main menu.", 100, 250);
+    
+  if (controlKeys.ArrowLeft || controlKeys.ArrowRight) {
+    currentState = STATES.MENU;
     }
 }
 
@@ -239,15 +241,14 @@ function updateGame(dt) {
   }
 }
 
-function updateInvaders() {
-
+/* function updateInvaders() {
   let ty = 0;
 
-  if (NPC.direction == 1 && movmentSteps >= maxMovmentSteps * 2) {
-    movmentSteps = 0;
+  if (NPC.direction == 1 && movementSteps >= maxMovementSteps * 2) {
+    movementSteps = 0;
     NPC.direction *= -1
-  } else if (NPC.direction == -1 && movmentSteps >= maxMovmentSteps * 2) {
-    movmentSteps = 0;
+  } else if (NPC.direction == -1 && movementSteps >= maxMovementSteps * 2) {
+    movementSteps = 0;
     NPC.direction *= -1;
     ty += NPC.height;
   }
@@ -258,21 +259,68 @@ function updateInvaders() {
     let invader = NPC.entities[i];
 
     if (invader.active) {
-
       invader.x += tx;
       invader.y += ty;
 
       if (isShot(invader)) {
         invader.active = false;
       }
+    }
+  }
+  movementSteps++;
+}  */
 
+
+function updateInvaders() { //Rebuild entirely to be closer to original and fix movement problems
+  const wallMargin = 10;
+  let leftEdge = scene.width;
+  let rightEdge = 0;
+  let drop = false;
+  
+  movementSteps++;
+  if (movementSteps >= maxMovementSteps) {
+        movementSteps = 0; //Ensures NPC.speed difficulty increases stay meaningful!
+    } else {  //Skips movement this frame for retro aesthetics & slower speed
+     for (let i = 0; i < NPC.entities.length; i++) {  
+        let invader = NPC.entities[i];
+        if (invader.active && isShot(invader)) {
+            invader.active = false;
+            }
+        }
+        return;
+    }
+  movementSteps = 0;
+
+  for (let i = 0; i < NPC.entities.length; i++) {  //Finds borders
+    let invader = NPC.entities[i];
+    if (invader.active) {
+      leftEdge = Math.min(leftEdge, invader.x);
+      rightEdge = Math.max(rightEdge, invader.x + NPC.width);
+      }
     }
 
+
+  if (rightEdge >= scene.width - wallMargin || leftEdge <= wallMargin) { //checks wall collision
+    NPC.direction *= -1;
+    drop = true;
   }
 
-  movmentSteps++;
+  for (let i = 0; i < NPC.entities.length; i++) { //Moves ALL invaders
+    let invader = NPC.entities[i];
+    if (invader.active) {
+      invader.x += NPC.speed * NPC.direction;
+      if (drop) {
+        invader.y += NPC.height;
+      }
+      if (isShot(invader)) {
+        invader.active = false;
+      }
+    }
+  }
+}   
 
-}
+
+
 
 function isGameOver() {
   for (let invader of NPC.entities) {
@@ -358,8 +406,8 @@ function startPlay() {
   //I intentionally reset game-wide variables here, 1x per playthrough. Not in init()
   score = 0;
   wave = 1;
-  NPC.speed = 1;
-  movementSteps = maxMovmentSteps;
+  NPC.speed = 10;  // 1 has been way too slow with my NEW movement alghorithms
+  movementSteps = maxMovementSteps;
 
   currentState = STATES.PLAY;
   init();  //This will spawn 1 wave every time it is being called
@@ -374,7 +422,7 @@ function showHighscores() {
 }
 
 
-function freezeScreen(duration) {
+/* function freezeScreen(duration) {
   if (currentTimeout) {
      clearTimeout(currentTimeout); //Else severe malfunctions when calling timeout multiple times!
   }
@@ -382,7 +430,7 @@ function freezeScreen(duration) {
   currentTimeout = setTimeout(() => {
      currentState = STATE.MENU; //Not re-usable for other game states like this though
   }, duration);
-}
+} */
 
 
 function getBrush() {
