@@ -13,7 +13,7 @@ let wave; //Both are set in function startPlay()
 
 let highscore = 0; //Needs to persist longer than score & wave, beyond startPlay() !
 
-let currentState = STATES.MENU; //was IDLE, which seems to make no sense ever
+let currentState = STATES.MENU; 
 
 // ------
 
@@ -58,7 +58,7 @@ let projectiles = [];
 
 // ------
 
-const NPC = { //Might rename NPC to enemyFleet for clarity
+const NPC = {  
   width: 50,
   height: 20,
   padding: 20, //Horizontal space between invaders in a row
@@ -73,12 +73,11 @@ const npcPerRow = Math.floor((scene.width - NPC.height) / (NPC.width + NPC.heigh
 
 // ------
 
-// Movement back and forth of NPC´s are govered by counting up to a level
+// Movement back and forth of NPC´s are governed by counting up to a level
 const maxMovementSteps = 50;
 let movementSteps = maxMovementSteps;
 
 // ------
-// The following is a simple way of 
 let controlKeys = {
   ArrowDown: false,
   ArrowUp: false,
@@ -105,10 +104,10 @@ function init() {
   ship.x = (scene.width * 0.5) - ship.width * 0.5; //Resets player position after each wave completion
   ship.velocityX = 0;   
 
-  NPC.speed += 1.3; //But speed resets on ne playthrough. Such a relative increase is more flexible for code adjustments. 
+  NPC.speed += 1.5; //Speed resets on new playthrough 
   NPC.entities = []; //To add new invaders after killing all, called a "wave"
 
-  const colors = ["Yellow", "Green", "Blue", "Red"]; //Task 2
+  const colors = ["Yellow", "Green", "Blue", "Red"];
   const rowHeight = NPC.height + NPC.padding;  //No need to make rowHeight global
 
   for (let row = 0; row < 4; row++) {
@@ -131,7 +130,6 @@ function init() {
         }
     }
 
-  //currentState = STATES.MENU;  //Seems WRONG here!?
   update();
 }
 
@@ -172,10 +170,8 @@ init(); // Starts the game
 function updateMenu(dt) {
 
   if (controlKeys[" "]) {
-   // controlKeys[" "] = false; //Prevents instant backwards to main menue; BREAKS whole main menue though!!
     MENU.buttons[MENU.currentIndex].action();
   }
-
 
   if (controlKeys.ArrowUp) {
     MENU.currentIndex--;
@@ -184,14 +180,12 @@ function updateMenu(dt) {
   }
 
   MENU.currentIndex = clamp(MENU.currentIndex, 0, MENU.buttons.length - 1);
-
-
 }
+
 
 function drawMenu() {
   let sy = 100;  //Starting y axis, where text appears
   for (let i = 0; i < MENU.buttons.length; i++) {
-
 
     let text = MENU.buttons[i].text;
     if (i == MENU.currentIndex) {
@@ -201,7 +195,6 @@ function drawMenu() {
     brush.font = "50px serif";
     brush.fillText(text, 100, sy);
     sy += 50; //How much space in between text
-
   }
 }
 
@@ -259,37 +252,8 @@ function updateGame(dt) {
   }
 }
 
-/* function updateInvaders() {
-  let ty = 0;
 
-  if (NPC.direction == 1 && movementSteps >= maxMovementSteps * 2) {
-    movementSteps = 0;
-    NPC.direction *= -1
-  } else if (NPC.direction == -1 && movementSteps >= maxMovementSteps * 2) {
-    movementSteps = 0;
-    NPC.direction *= -1;
-    ty += NPC.height;
-  }
-
-  let tx = NPC.speed * NPC.direction;
-
-  for (let i = 0; i < NPC.entities.length; i++) {   //was: for (let i = 0; i < npcPerRow; i++) {
-    let invader = NPC.entities[i];
-
-    if (invader.active) {
-      invader.x += tx;
-      invader.y += ty;
-
-      if (isShot(invader)) {
-        invader.active = false;
-      }
-    }
-  }
-  movementSteps++;
-}  */
-
-
-function updateInvaders() { //Rebuild entirely to be closer to original and fix movement problems
+function updateInvaders() { //Rebuild entirely to fix movement problems
   const wallMargin = 10;
   let leftEdge = scene.width;
   let rightEdge = 0;
@@ -429,7 +393,7 @@ function drawGameState() {
     }
   }
 
-  for (let i = 0; i < NPC.entities.length; i++) {  //was:  for (let i = 0; i < npcPerRow; i++) {
+  for (let i = 0; i < NPC.entities.length; i++) {  
     let invader = NPC.entities[i];
     if (invader.active) {
       brush.fillStyle = invader.color;
@@ -458,16 +422,6 @@ function showHighscores() {
 }
 
 
-/* function freezeScreen(duration) {
-  if (currentTimeout) {
-     clearTimeout(currentTimeout); //Else severe malfunctions when calling timeout multiple times!
-  }
-
-  currentTimeout = setTimeout(() => {
-     currentState = STATE.MENU; //Not re-usable for other game states like this though
-  }, duration);
-} */
-
 function spawnUfo() {
   if (Ufo.active === false) {
     if (Math.random() < 0.002) {
@@ -493,7 +447,7 @@ function clamp(val, min, max) {
   return Math.min(Math.max(val, min), max)
 }
 
-function overlaps(x1, y1, w1, h1, x2, y2, w2, h2) { //Can be used for mouse button overlaps as well as collision detection
+function overlaps(x1, y1, w1, h1, x2, y2, w2, h2) { //collision detection
 
   if (x1 + w1 < x2 || x2 + w2 < x1) { //w is width
     return false;
