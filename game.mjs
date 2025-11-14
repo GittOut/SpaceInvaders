@@ -37,6 +37,16 @@ const ship = {
   maxVelocity: 3
 }
 
+const Ufo = {
+  width: 60,
+  height: 30,
+  x: 0,
+  y: 50,
+  speed: 2,
+  active: false,
+  pointValue: 1000
+};
+
 // ------
 
 const projectileWidth = 3;
@@ -204,7 +214,7 @@ function drawGameOver() {
   brush.fillText(`Score: ${score}`, 100, 200);
   brush.fillText(`Highscore: ${highscore}`, 100, 250);
 
-  brush.fillText("Press UP or DOWN arrow key to return to main menu.", 200, 250);
+  brush.fillText("Press UP or DOWN arrow key to return to main menu.", 100, 300);
     
   if (controlKeys.ArrowUp || controlKeys.ArrowDown) {
     currentState = STATES.MENU;
@@ -225,8 +235,16 @@ function drawHighscores() {
     }
 }
 
+function drawUfo() {
+  if (Ufo.active) {
+    brush.fillStyle = "purple";
+    brush.fillRect(Ufo.x, Ufo.y, Ufo.width, Ufo.height);
+  }
+}
+
 function updateGame(dt) {
   updateShip();
+  updateUfo();
   updateProjectiles();
   updateInvaders();
 
@@ -367,6 +385,24 @@ function updateShip() {  //PLAYER movement!
   }
 }
 
+function updateUfo() {
+  if (!Ufo.active) {
+    spawnUfo();
+    return;
+  }
+
+  Ufo.x += Ufo.speed;
+  if (Ufo.x > scene.width) {
+    Ufo.active = false;
+  }
+
+  if (isShot(Ufo)) {
+    score += Ufo.pointValue;
+    Ufo.active = false;
+  }
+}
+
+
 function updateProjectiles() {
   let activeProjectiles = [];
 
@@ -382,7 +418,7 @@ function updateProjectiles() {
 }
 
 function drawGameState() {
-
+  drawUfo();
   brush.fillStyle = "Black";
   brush.fillRect(ship.x, ship.y, ship.width, ship.height);
   brush.fillText(`Score: ${score}`, 10, 30);   
@@ -432,6 +468,16 @@ function showHighscores() {
   }, duration);
 } */
 
+function spawnUfo() {
+  if (Ufo.active === false) {
+    if (Math.random() < 0.002) {
+      Ufo.active = true;
+      Ufo.x = 0;
+      Ufo.y = 50;
+      Ufo.speed = 2;
+    }
+  }
+}
 
 function getBrush() {
   return scene.getContext("2d");
